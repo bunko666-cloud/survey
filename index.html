@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>滿意度問卷</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: system-ui; }
+    .success { display: none; }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen py-12">
+  <div class="max-w-2xl mx-auto bg-white p-8 rounded-3xl shadow-xl">
+    <h1 class="text-3xl font-bold text-center text-blue-600 mb-2">您的寶貴意見</h1>
+    <p class="text-center text-gray-500 mb-8">請花 1 分鐘填寫，謝謝！</p>
+
+    <form id="surveyForm" class="space-y-8">
+      <div>
+        <label class="block text-sm font-medium mb-2">姓名</label>
+        <input name="姓名" type="text" required class="w-full px-4 py-3 border rounded-xl focus:outline-none focus:border-blue-500">
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-2">電子郵件</label>
+        <input name="電子郵件" type="email" required class="w-full px-4 py-3 border rounded-xl focus:outline-none focus:border-blue-500">
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-2">年齡</label>
+        <input name="年齡" type="number" min="1" max="120" required class="w-full px-4 py-3 border rounded-xl focus:outline-none focus:border-blue-500">
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-2">性別</label>
+        <div class="flex gap-6">
+          <label><input type="radio" name="性別" value="男" required> 男</label>
+          <label><input type="radio" name="性別" value="女"> 女</label>
+          <label><input type="radio" name="性別" value="其他"> 其他</label>
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-2">整體滿意度（1-5 星）</label>
+        <select name="滿意度" required class="w-full px-4 py-3 border rounded-xl focus:outline-none focus:border-blue-500">
+          <option value="">請選擇</option>
+          <option value="5">★★★★★ 非常滿意</option>
+          <option value="4">★★★★ 滿意</option>
+          <option value="3">★★★ 普通</option>
+          <option value="2">★★ 不滿意</option>
+          <option value="1">★ 非常不滿意</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-2">其他建議或意見</label>
+        <textarea name="建議" rows="4" class="w-full px-4 py-3 border rounded-xl focus:outline-none focus:border-blue-500"></textarea>
+      </div>
+      <button id="submitBtn" type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-4 rounded-2xl transition flex items-center justify-center gap-2">
+        <span id="btnText">送出問卷</span>
+      </button>
+    </form>
+
+    <div id="success" class="success text-center py-12">
+      <div class="text-6xl mb-4">🎉</div>
+      <h2 class="text-2xl font-bold text-green-600 mb-2">感謝您的回答！</h2>
+      <p class="text-gray-600">您的意見已成功記錄，我們會盡快檢視。</p>
+      <button onclick="location.reload()" class="mt-6 text-blue-600 underline">再次填寫</button>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('surveyForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+    const success = document.getElementById('success');
+
+    // 你的 Web App URL 已填入（不用再改）
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbxmxWc0r3u1TCZvV4BRZKt4N57G49KCFU8vcLsyKIAEwRDdYiFtnwrxP7J0fW3HhWg5Hw/exec';
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      btnText.textContent = '傳送中...';
+
+      try {
+        const res = await fetch(scriptURL, {
+          method: 'POST',
+          body: new FormData(form)
+        });
+        const data = await res.json();
+
+        if (data.result === 'success') {
+          form.style.display = 'none';
+          success.style.display = 'block';
+        } else {
+          alert('提交失敗，請稍後再試');
+        }
+      } catch (err) {
+        alert('網路錯誤，請檢查網路');
+      } finally {
+        submitBtn.disabled = false;
+        btnText.textContent = '送出問卷';
+      }
+    });
+  </script>
+</body>
+</html>
